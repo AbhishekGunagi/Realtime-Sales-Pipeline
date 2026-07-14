@@ -67,4 +67,4 @@ sales-pipeline/
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Abhishek Gunagi — see [LICENSE](LICENSE).
