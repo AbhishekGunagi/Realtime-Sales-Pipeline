@@ -1,0 +1,12 @@
+sales_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: postgres
+      user: sales
+      password: sales
+      port: 5432
+      dbname: salesdb
+      schema: analytics
+      threads: 2

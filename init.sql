@@ -1,0 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS raw;
+CREATE TABLE IF NOT EXISTS raw.orders (
+    id SERIAL PRIMARY KEY,
+    payload JSONB NOT NULL,
+    ingested_at TIMESTAMP DEFAULT now()
+);
+CREATE SCHEMA IF NOT EXISTS analytics;

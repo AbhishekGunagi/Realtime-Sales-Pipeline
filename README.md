@@ -1,0 +1,70 @@
+# Real-Time Sales Analytics Pipeline
+
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)
+![Airflow](https://img.shields.io/badge/orchestration-Airflow-017CEE?logo=apacheairflow&logoColor=white)
+![dbt](https://img.shields.io/badge/transform-dbt-FF694B?logo=dbt&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+A simulated e-commerce data stack: Kafka ingestion → Airflow orchestration → dbt transforms → Streamlit dashboard.
+
+## What each piece does (plain English)
+
+| Piece | Think of it as... | What it does here |
+|---|---|---|
+| **producer** | A cashier who never stops | Makes up fake orders and shouts them into Kafka every 1-3 seconds |
+| **Kafka** | A mailroom with labeled bins | Holds incoming order messages until someone picks them up |
+| **consumer** | The mail clerk | Empties the Kafka bin and writes each order into Postgres, raw |
+| **Postgres** | A filing cabinet | Stores raw orders, then dbt's cleaned-up tables |
+| **Airflow** | An alarm clock + supervisor | Every 10 min: wakes the clerk (consumer), then tells dbt to tidy up |
+| **dbt** | An editor | Turns messy raw JSON into clean tables: `stg_orders` → `daily_sales_summary` |
+| **Streamlit** | The shop window | Shows charts of revenue, top products, orders — reading dbt's clean table |
+
+## Run it
+
+```bash
+cd sales-pipeline
+cp .env.example .env   # first time only — sets db credentials
+docker compose up --build
+```
+
+Wait ~1-2 minutes for everything to start, then:
+
+1. **Airflow UI**: http://localhost:8080 (user `admin`, password is printed in the airflow container logs — run `docker compose logs airflow | grep password`)
+2. In Airflow, un-pause and trigger the `sales_pipeline` DAG (or wait 10 min for its schedule)
+3. **Dashboard**: http://localhost:8501 — refresh after the DAG finishes
+
+## Check things manually (optional)
+
+```bash
+# see raw orders landing
+docker exec -it sales-pipeline-postgres-1 psql -U sales -d salesdb -c "select count(*) from raw.orders;"
+
+# see the clean mart table after a DAG run
+docker exec -it sales-pipeline-postgres-1 psql -U sales -d salesdb -c "select * from analytics.daily_sales_summary limit 5;"
+```
+
+## Project structure
+
+```
+sales-pipeline/
+  docker-compose.yml   # wires all 6 services together
+  init.sql              # creates raw.orders table on first boot
+  producer/              # fake order generator -> Kafka
+  consumer/               # Kafka -> raw Postgres table
+  airflow/dags/            # the DAG: consumer, then dbt
+  dbt/                       # staging + mart SQL models, tests
+  dashboard/                  # Streamlit app
+```
+
+## Next steps to extend it
+
+- Add a second Kafka topic (`clicks`) and a matching staging model
+- Add more dbt tests (`accepted_values`, custom SQL tests)
+- Swap Streamlit for Power BI/Metabase if you prefer
+- Deploy the dashboard alone to Streamlit Community Cloud with a hosted Postgres (e.g. Supabase) for a live resume link
+- Move the remaining hardcoded db credentials in `consumer/consumer.py` and `dashboard/app.py` to environment variables, matching `docker-compose.yml`
+
+## License
+
+MIT — see [LICENSE](LICENSE).
