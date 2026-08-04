@@ -23,14 +23,14 @@ A simulated e-commerce data stack: Kafka ingestion → Airflow orchestration →
 ## Run it
 
 ```bash
-cd sales-pipeline
+cd Real-Time-Sales-Analytics-Pipeline
 cp .env.example .env   # first time only — sets db credentials
 docker compose up --build
 ```
 
 Wait ~1-2 minutes for everything to start, then:
 
-1. **Airflow UI**: http://localhost:8080 (user `admin`, password is printed in the airflow container logs — run `docker compose logs airflow | grep password`)
+1. **Airflow UI**: http://localhost:8081 (user `admin`, password is printed in the airflow container logs — run `docker compose logs airflow | grep password`)
 2. In Airflow, un-pause and trigger the `sales_pipeline` DAG (or wait 10 min for its schedule)
 3. **Dashboard**: http://localhost:8501 — refresh after the DAG finishes
 
