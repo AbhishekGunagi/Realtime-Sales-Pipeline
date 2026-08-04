@@ -46,16 +46,50 @@ docker exec -it sales-pipeline-postgres-1 psql -U sales -d salesdb -c "select * 
 
 ## Project structure
 
+```text
+Real-Time-Sales-Analytics-Pipeline/
+├── airflow/
+│   └── dags/
+│       └── sales_pipeline_dag.py       # DAG: run consumer, then trigger dbt
+├── producer/                           # fake order generator -> Kafka
+│   ├── producer.py
+│   ├── Dockerfile
+│   └── requirements.txt
+├── consumer/                           # Kafka -> raw Postgres table
+│   └── consumer.py
+├── dbt/                                # staging + mart SQL models, tests
+│   ├── dbt_project.yml
+│   ├── profiles.yml
+│   └── models/
+│       ├── staging/
+│       │   ├── stg_orders.sql
+│       │   └── schema.yml
+│       └── marts/
+│           └── daily_sales_summary.sql
+├── dashboard/                          # Streamlit app
+│   ├── app.py
+│   ├── Dockerfile
+│   └── requirements.txt
+├── screenshots/                        # used in this README
+│   ├── airflow-success.jpg
+│   └── dashboard.jpg
+├── docker-compose.yml                  # wires all services together
+├── init.sql                            # creates raw.orders table on first boot
+├── .env.example                        # environment variable template
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
-sales-pipeline/
-  docker-compose.yml   # wires all 6 services together
-  init.sql              # creates raw.orders table on first boot
-  producer/              # fake order generator -> Kafka
-  consumer/               # Kafka -> raw Postgres table
-  airflow/dags/            # the DAG: consumer, then dbt
-  dbt/                       # staging + mart SQL models, tests
-  dashboard/                  # Streamlit app
-```
+
+## Screenshots
+
+**Airflow DAG run:**
+
+![Airflow success](screenshots/airflow-success.jpg)
+
+**Dashboard:**
+
+![Dashboard](screenshots/dashboard.jpg)
 
 ## Next steps to extend it
 
